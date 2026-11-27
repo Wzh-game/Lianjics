@@ -1349,7 +1349,7 @@
   // 专用按键监听（不依赖主输入系统，避免与 Tab/F 冲突）
   window.addEventListener('keydown', e => {
     if (e.repeat) return;
-    if (DF.chatOpen || DF.lootOpen) return;
+    if (DF.chatOpen || DF.lootOpen || DF.xjOpen) return;
     if (!DF.matchRunning || DF.matchOver) return;
     const k = e.code;
     if (k === 'KeyQ') { e.preventDefault(); DF.useAbility(0); }

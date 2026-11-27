@@ -211,6 +211,10 @@ DF.bindInput = function () {
 
   const onKey = (e, down) => {
     const k = e.code;
+    if (DF.xjOpen) {                      // 小胶面板打开时，游戏按键全部让路
+      if (k === 'Escape' && down && DF.XiaoJiao) DF.XiaoJiao.close();
+      return;
+    }
     if (DF.chatOpen) {
       if (e.key === 'Escape' && down) DF.closeChat();
       return;
@@ -231,6 +235,7 @@ DF.bindInput = function () {
     if (k === 'KeyF' && down) { DF.tryInteract && DF.tryInteract(); }
     if (k === 'KeyP' && down) { DF.toggleViewMode && DF.toggleViewMode(); }
     if (k === 'KeyT' && down && DF.matchRunning) { DF.openChat(); }
+    if (k === 'KeyJ' && down) { DF.XiaoJiao && DF.XiaoJiao.toggle(); }
     if (k === 'KeyM' && down) { DF.Audio.muted = !DF.Audio.muted; DF.Music.audio.muted = DF.Audio.muted; DF.toast(DF.Audio.muted ? '已静音' : '声音已开启'); }
     if (k === 'Escape' && down) { if (document.pointerLockElement) document.exitPointerLock(); }
   };
