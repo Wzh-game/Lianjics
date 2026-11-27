@@ -370,15 +370,6 @@
 .xj-head small{color:#7d8a6a;font-size:10.5px;letter-spacing:1px}
 .xj-head .x{margin-left:auto;background:transparent;border:1px solid #3a472e;color:#c8d3a8;width:26px;height:26px;
   border-radius:7px;cursor:pointer;font-size:15px;line-height:1}
-.xj-head .m{margin-left:auto;background:rgba(255,179,71,.12);border:1px solid #4c5c3c;color:#c8d5a9;
-  border-radius:999px;padding:3px 9px;font-family:inherit;font-size:10.5px;letter-spacing:.5px;cursor:pointer;
-  white-space:nowrap;max-width:132px;overflow:hidden;text-overflow:ellipsis;-webkit-tap-highlight-color:transparent}
-.xj-head .m.on{background:rgba(143,208,106,.18);border-color:#6f9a52;color:#d7f0c4}
-.xj-head .m.loading{border-color:#ffb347;color:#ffcf83}
-.xj-head .m.err{border-color:#a4543f;color:#f0b6a4}
-.xj-head .x{margin-left:0}
-.xj-sys{align-self:center;color:#8a9a76;font-size:10.5px;line-height:1.5;text-align:center;max-width:96%;
-  padding:2px 0;white-space:pre-wrap;word-break:break-word}
 .xj-log{flex:1;overflow-y:auto;padding:10px 12px;display:flex;flex-direction:column;gap:8px;min-height:140px}
 .xj-msg{max-width:88%;padding:7px 10px;border-radius:10px;line-height:1.55;white-space:pre-wrap;word-break:break-word}
 .xj-msg.me{align-self:flex-end;background:rgba(255,179,71,.16);border:1px solid rgba(255,179,71,.35);color:#ffe6bd}
@@ -399,7 +390,7 @@ body.touchmode #xj-fab{top:auto;bottom:calc(300px + env(safe-area-inset-bottom))
 @media (pointer:coarse) and (max-height:430px){#xj-fab{display:none}}
 `;
 
-  let built = false, logEl, inEl, chipsEl, panelEl, fabEl, modelBtn;
+  let built = false, logEl, inEl, chipsEl, panelEl, fabEl;
 
   function el(tag, cls, txt) {
     const d = document.createElement(tag);
@@ -427,21 +418,7 @@ body.touchmode #xj-fab{top:auto;bottom:calc(300px + env(safe-area-inset-bottom))
     const head = el('div', 'xj-head');
     head.appendChild(el('span', 'dot'));
     head.appendChild(el('b', '', '小胶'));
-    head.appendChild(el('small', '', '战术助手'));
-    modelBtn = el('button', 'm', '本地引擎');
-    modelBtn.id = 'xj-model';
-    modelBtn.title = '点一下：在浏览器里本地加载一个小模型（Qwen2.5-0.5B，约 460 MB，只需一次）';
-    modelBtn.addEventListener('click', function (e) {
-      e.preventDefault(); e.stopPropagation();
-      if (!DF.XiaoJiaoLLM) { push('xj', '真模型模块没加载，先玩本地引擎。'); return; }
-      if (DF.XiaoJiaoLLM.isOn()) { DF.XiaoJiaoLLM.disable(); return; }
-      DF.XiaoJiaoLLM.enable('std').catch(function () { });
-    });
-    head.appendChild(modelBtn);
-    if (DF.XiaoJiaoLLM && DF.XiaoJiaoLLM.pendingHint && !DF.XiaoJiaoLLM.isOn()) {
-      const tag = DF.XiaoJiaoLLM.pendingHint();
-      if (tag) setStatus('真模型 ' + tag + ' · 点此加载', 'idle');
-    }
+    head.appendChild(el('small', '', '战术助手 · 本地引擎'));
     const x = el('button', 'x', '×');
     x.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); close(); });
     head.appendChild(x);
@@ -485,20 +462,6 @@ body.touchmode #xj-fab{top:auto;bottom:calc(300px + env(safe-area-inset-bottom))
     return m;
   }
 
-  function system(text) {
-    build();
-    const m = el('div', 'xj-sys', text);
-    logEl.appendChild(m);
-    logEl.scrollTop = logEl.scrollHeight;
-    return m;
-  }
-
-  function setStatus(text, cls) {
-    if (!modelBtn) return;
-    modelBtn.textContent = text;
-    modelBtn.className = 'm' + (cls ? ' ' + cls : '');
-  }
-
   function send(text) {
     const q = String(text || '').trim();
     if (!q) return;
@@ -509,25 +472,11 @@ body.touchmode #xj-fab{top:auto;bottom:calc(300px + env(safe-area-inset-bottom))
     const typing = push('xj typing', '小胶 正在输入…');
     const backends = DF.XiaoJiao.backend;
     if (typeof backends === 'function') {
-      let live = null;
-      const onToken = function (t) {
-        if (!live) { typing.remove(); live = push('xj', ''); }
-        live.textContent += t;
-        logEl.scrollTop = logEl.scrollHeight;
-      };
-      Promise.resolve(backends(q, onToken)).then(function (r) {
+      Promise.resolve(backends(q)).then(function (r) {
         typing.remove();
-        const txt = (r && String(r).trim()) || engine.reply(q);
-        if (live && live.textContent.trim()) {
-          live.textContent = txt;   // 用最终（经过数字校验的）文本收尾
-        } else {
-          if (live) live.remove();
-          push('xj', txt);
-        }
-        logEl.scrollTop = logEl.scrollHeight;
+        push('xj', (r && String(r).trim()) || engine.reply(q));
       }).catch(function () {
         typing.remove();
-        if (live) live.remove();
         push('xj', engine.reply(q));
       });
       return;
@@ -560,11 +509,8 @@ body.touchmode #xj-fab{top:auto;bottom:calc(300px + env(safe-area-inset-bottom))
     close: close,
     toggle: toggle,
     ask: function (text) { build(); open(); send(text); },
-    /** 接入真模型的钩子：赋值为 async (问题, onToken) => '回答文本' 即可，失败会自动回退本地引擎 */
+    /** 接入真模型的钩子：赋值为 async (问题, 历史) => '回答文本' 即可，失败会自动回退本地引擎 */
     backend: null,
-    _engine: engine,
-    system: system,
-    setStatus: setStatus,
     version: '2.3'
   };
 
