@@ -1,0 +1,13 @@
+{
+  "name": "detective-jiba-eraser-case",
+  "version": "1.0.0",
+  "description": "消名档案：小华的终端 — 3D第一视角双人联机赛博侦探解谜游戏",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "three": "^0.183.2",
+    "ws": "^8.18.0"
+  }
+}

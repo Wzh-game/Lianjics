@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>消名档案：小华的终端 | 侦探 Jiba 十幕长流程 & 四大模式 3D推理游戏</title>
+  <link rel="stylesheet" href="/css/style.css?v=8" />
+  <style>
+    /* Critical layout lock: guarantee virtual buttons ALWAYS anchor to Bottom-Left & Bottom-Right */
+    #touchControlsLayer {
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      width: 100vw; height: 100vh; height: 100dvh;
+      pointer-events: none;
+      z-index: 18;
+    }
+    #touchMovePad {
+      position: fixed !important;
+      left: 20px !important;
+      bottom: 28px !important;
+      top: auto !important;
+      right: auto !important;
+      pointer-events: auto;
+    }
+    #touchActionPad {
+      position: fixed !important;
+      right: 20px !important;
+      bottom: 28px !important;
+      top: auto !important;
+      left: auto !important;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      pointer-events: auto;
+    }
+  </style>
+</head>
+<body>
+  <!-- 3D WebGL First-Person Room Viewport -->
+  <div id="viewport3d"></div>
+
+  <!-- ================= START / MULTIPLAYER LOBBY ================= -->
+  <div id="lobbyOverlay" class="lobby-overlay">
+    <div class="lobby-shell">
+      <div class="lobby-header">
+        <div class="case-badge">CYBERCRIME DIVISION // 十幕长流程取证 · 四大玩法模式</div>
+        <h1>《消名档案：小华的终端》</h1>
+        <p class="lobby-subtitle">
+          扮演网络重案侦探 <strong>Jiba</strong>，潜入程序员林小华公寓的 <strong>3D 犯罪现场</strong>（11处房间物证 + 密码抽屉 + 6大邮箱分区 + 网关与源码审计 + 注册表清剿 + 暗网凯撒破译 + 终端杀毒溯源），彻底粉碎黑客<strong>「消名」</strong>的灭迹阴谋！
+        </p>
+      </div>
+
+      <div class="lobby-grid">
+        <!-- Left: 4 Game Modes & Room Controls -->
+        <div class="lobby-card main-card">
+          <h3>🎮 选择调查模式（四大玩法均支持单人 & 双人同步联机）</h3>
+          <div id="modeSelectGrid" class="mode-select-grid">
+            <button type="button" class="mode-card selected" data-mode="story">
+              <div class="mode-top">
+                <span class="mode-name">🕵️ 深度探案模式</span>
+                <span class="mode-tag">标准十幕 · 30分钟</span>
+              </div>
+              <p>完整 10 幕推理长流程：11 处 3D 物证、15 封信件、网关防火墙、代码审计与注册表清剿，支持思路提示。</p>
+            </button>
+
+            <button type="button" class="mode-card" data-mode="duel">
+              <div class="mode-top">
+                <span class="mode-name">🔥 消名在线对抗</span>
+                <span class="mode-tag hot">新增模式 1 · 实时攻防</span>
+              </div>
+              <p>黑客「消名」在线反扑！调查中会遭遇<strong>远程拉闸断电、防火墙冲撞与终端锁屏</strong>，需限时输入动态反制码拦截！</p>
+            </button>
+
+            <button type="button" class="mode-card" data-mode="random">
+              <div class="mode-top">
+                <span class="mode-name">🎲 动态随机迷局</span>
+                <span class="mode-tag cyan">新增模式 2 · 无限重玩</span>
+              </div>
+              <p>拒绝背板！每局随机生成工牌PIN、抽屉密码、归档密钥、PID、端口、CVE 乃至<strong>随机切换幕后买凶内鬼真凶</strong>！</p>
+            </button>
+
+            <button type="button" class="mode-card" data-mode="master">
+              <div class="mode-top">
+                <span class="mode-name">⚡ 绝命高压大师</span>
+                <span class="mode-tag gold">新增模式 3 · 真结局</span>
+              </div>
+              <p><strong>20分钟极限倒计时 + 禁用提示 + 失误罚扣60秒 + 消名实时袭击</strong>，且必须执行暗网反向溯源解锁真结局！</p>
+            </button>
+          </div>
+
+          <div class="field-row">
+            <label for="playerNameInput">你的侦探代号</label>
+            <input type="text" id="playerNameInput" value="侦探 Jiba" maxlength="16" />
+          </div>
+
+          <div class="lobby-action-group">
+            <button id="btnSoloStart" class="btn-cyber primary-glow">
+              ⚡ 单人立即按所选模式展开调查
+            </button>
+            <button id="btnCreateCoop" class="btn-cyber coop-glow">
+              🤝 按所选模式创建双人联机房（4位房号）
+            </button>
+          </div>
+
+          <div class="join-divider"><span>或者加入搭档已创建的房间</span></div>
+
+          <div class="join-row">
+            <input type="text" id="roomCodeInput" placeholder="输入4位房间号 (如 JB88)" maxlength="4" />
+            <button id="btnJoinCoop" class="btn-cyber secondary-btn">加入联机</button>
+          </div>
+
+          <div id="lobbyErrorMsg" class="lobby-error hidden"></div>
+
+          <div class="open-rooms-section">
+            <div class="sec-label">📡 当前等待搭档的公开房间：</div>
+            <div id="openRoomsList" class="open-rooms-list">正在扫描联机大厅...</div>
+          </div>
+        </div>
+
+        <!-- Right: Briefing & 30-Min Speedrun Leaderboard -->
+        <div class="lobby-card side-card">
+          <h3>⏱️ 30分钟最快通关竞速榜</h3>
+          <div id="lobbyLeaderboard" class="lb-container">加载记录中...</div>
+
+          <div class="controls-cheatsheet">
+            <h4>🎮 键鼠 / 手机平板触控全适配操作指南</h4>
+            <ul>
+              <li><strong>📱 触控屏：</strong>左下角<code>虚拟摇杆</code>走动 · 右半屏<code>单指滑动</code>转视角 · <code>轻点物证</code>或点右侧<code>🔍调查</code>交互</li>
+              <li><strong>🖱️ 键鼠端：</strong><code>W A S D</code> 自由移动 · <code>鼠标拖拽 / 点击锁定</code> 环顾 · 按 <code>E</code> 调查物证/进入电脑</li>
+              <li><strong>🔦 侦探装备：</strong><code>F</code> 或右侧触控键开关手电筒 · <code>P / 右键 / 📍标记键</code> 向搭档发送 3D 位置标记</li>
+              <li><strong>📌 协作面板：</strong>点击顶栏<code>共享线索板</code>查看双人同步物证 · 在电脑内点左下角即可随时回到房间</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= IN-GAME 3D HUD ================= -->
+  <div id="gameHUD" class="game-hud hidden">
+    <!-- Top Bar -->
+    <div class="hud-top">
+      <div class="hud-left-box">
+        <div class="timer-panel">
+          <div class="timer-label" id="hudTimerLabel">⏳ 消名木马覆写倒计时</div>
+          <div class="timer-digits" id="hudCountdown">30:00</div>
+          <div class="timer-elapsed" id="hudElapsed">已用时 00:00</div>
+        </div>
+
+        <div class="coop-room-box">
+          <div class="room-code-line">
+            <span class="mode-hud-pill" id="hudModeBadge">🕵️ 深度探案</span>
+            房号：<strong id="hudRoomCode">----</strong>
+            <button class="hud-mini-btn" id="btnCopyInvite" title="复制联机邀请链接">📋 邀请</button>
+            <button class="hud-mini-btn accent" id="btnOpenTwinTab" title="在新标签页打开第2名探员视角测试实时双人联机">👥 双开测试</button>
+          </div>
+          <div id="hudPartnerStatus" class="partner-pill waiting">👤 当前 1/2 探员</div>
+        </div>
+      </div>
+
+      <div class="hud-right-box">
+        <button class="hud-btn highlight-pc" id="btnQuickEnterPC">💻 坐到小华电脑前</button>
+        <button class="hud-btn" id="btnToggleBoard">
+          📌 线索板 <span class="badge-num" id="clueCountBadge">0</span>
+        </button>
+        <button class="hud-btn hint-btn" id="btnOpenHint">💡 提示</button>
+        <button class="hud-btn" id="btnToggleTouchUI" title="显示或隐藏屏幕虚拟触控摇杆与按键">🎮 触控键</button>
+        <button class="hud-btn" id="btnMuteAudio">🔊 音效</button>
+      </div>
+    </div>
+
+    <!-- Left Investigation Quest Tracker -->
+    <div class="hud-quest-box" id="hudQuestBox">
+      <div class="quest-header" id="btnFoldQuest" title="点击展开/收起破案进度">
+        <span>📋 侦探 Jiba 破案进度</span>
+        <span class="quest-fold-ico" id="questFoldIco">▾</span>
+      </div>
+      <div id="hudQuestTracker"></div>
+    </div>
+
+    <!-- Center Crosshair & Interaction Prompt -->
+    <div id="crosshairDot" class="crosshair-dot"></div>
+    <div id="interactPrompt" class="interact-prompt hidden">点击调查</div>
+
+    <!-- Directly Visible On-Screen Touch Keys Layer -->
+    <div id="touchControlsLayer" class="touch-controls-layer">
+      <!-- Left Movement D-Pad Touch Keys -->
+      <div id="touchMovePad" class="touch-dpad-box">
+        <div class="pad-title">移动触控键</div>
+        <div class="dpad-grid">
+          <span></span>
+          <button type="button" class="tkey-btn dpad-up" data-vkey="KeyW">
+            <span class="tk-arr">▲</span>
+            <small>前进</small>
+          </button>
+          <span></span>
+
+          <button type="button" class="tkey-btn dpad-left" data-vkey="KeyA">
+            <span class="tk-arr">◀</span>
+            <small>左移</small>
+          </button>
+          <button type="button" class="tkey-btn dpad-center" id="btnTouchSprint" title="切换慢走/快走">
+            <span class="tk-arr">🏃</span>
+            <small id="sprintKeyLbl">常速</small>
+          </button>
+          <button type="button" class="tkey-btn dpad-right" data-vkey="KeyD">
+            <span class="tk-arr">▶</span>
+            <small>右移</small>
+          </button>
+
+          <span></span>
+          <button type="button" class="tkey-btn dpad-down" data-vkey="KeyS">
+            <span class="tk-arr">▼</span>
+            <small>后退</small>
+          </button>
+          <span></span>
+        </div>
+      </div>
+
+      <!-- Right Camera Look Keys + Action Touch Keys -->
+      <div id="touchActionPad" class="touch-action-pad">
+        <!-- Quick Utility Touch Keys -->
+        <div class="touch-sub-btns">
+          <button type="button" class="touch-circle-btn active" id="btnTouchFlashlight" title="开关手电筒">
+            <span>🔦</span>
+            <small>手电</small>
+          </button>
+          <button type="button" class="touch-circle-btn" id="btnTouchPing" title="向联机搭档标记准星位置">
+            <span>📍</span>
+            <small>标记</small>
+          </button>
+          <button type="button" class="touch-circle-btn" id="btnTouchOpenPC" title="一键坐到小华电脑前">
+            <span>💻</span>
+            <small>电脑</small>
+          </button>
+          <button type="button" class="touch-circle-btn" id="btnTouchChatToggle" title="展开/收起侦探对讲">
+            <span>💬</span>
+            <small>对讲</small>
+          </button>
+        </div>
+
+        <div class="touch-right-main-row">
+          <!-- Camera Turn D-Pad Touch Keys -->
+          <div id="touchLookPad" class="look-dpad-box">
+            <div class="pad-title">视角触控键</div>
+            <div class="look-grid">
+              <span></span>
+              <button type="button" class="tkey-btn look-btn" data-vkey="ArrowUp">
+                <span class="tk-arr">▲</span>
+                <small>抬头</small>
+              </button>
+              <span></span>
+
+              <button type="button" class="tkey-btn look-btn" data-vkey="ArrowLeft">
+                <span class="tk-arr">⟲</span>
+                <small>左看</small>
+              </button>
+              <span class="look-center-dot">👁️</span>
+              <button type="button" class="tkey-btn look-btn" data-vkey="ArrowRight">
+                <span class="tk-arr">⟳</span>
+                <small>右看</small>
+              </button>
+
+              <span></span>
+              <button type="button" class="tkey-btn look-btn" data-vkey="ArrowDown">
+                <span class="tk-arr">▼</span>
+                <small>低头</small>
+              </button>
+              <span></span>
+            </div>
+          </div>
+
+          <!-- Big Primary Interact Touch Button -->
+          <button type="button" class="touch-primary-interact" id="btnTouchInteract">
+            <span class="t-ico">🔍</span>
+            <span class="t-lbl" id="touchInteractLabel">调查附近</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Left Co-op Walkie-Talkie Chat -->
+    <div class="hud-chat-box" id="hudChatBox">
+      <div class="chat-box-head">
+        <span>📡 侦探加密对讲</span>
+        <button type="button" class="chat-collapse-btn" id="btnCollapseChat">收起 ✕</button>
+      </div>
+      <div id="chatMessages" class="chat-messages">
+        <div class="chat-sys">对讲频道已连接（支持双人实时交流与密码共享）</div>
+      </div>
+      <div class="chat-input-row">
+        <input type="text" id="chatInput" placeholder="给搭档发送推理/密码..." maxlength="160" />
+        <button id="btnSendChat">发送</button>
+      </div>
+    </div>
+
+    <!-- Bottom Center Control Tip -->
+    <div class="hud-bottom-tip" id="hudControlMode">
+      🖱️ 按住鼠标左键拖拽转动视角 · WASD 移动 · 点击发光线索或按 [E] 调查 · 按 [P] 标记给搭档
+    </div>
+
+    <!-- Right Slide-out Shared Evidence Board -->
+    <aside id="evidenceDrawer" class="evidence-drawer">
+      <div class="drawer-head">
+        <h3>📌 双人实时共享线索板</h3>
+        <button id="btnCloseBoard">✕</button>
+      </div>
+      <div id="evidenceList" class="evidence-list"></div>
+    </aside>
+
+    <!-- Toast Notifications -->
+    <div id="toastContainer" class="toast-container"></div>
+  </div>
+
+  <!-- ================= XIAOHUA COMPUTER DESKTOP OVERLAY ================= -->
+  <div id="desktopOverlay" class="desktop-overlay hidden">
+    <div class="monitor-bezel">
+      <div id="desktopOSContainer" class="desktop-os-container"></div>
+    </div>
+  </div>
+
+  <!-- ================= 3D PROP INSPECTION MODAL ================= -->
+  <div id="propModalBackdrop" class="modal-backdrop hidden">
+    <div class="forensic-modal">
+      <div class="modal-head">
+        <h3 id="propModalTitle">现场物证勘查</h3>
+        <button id="btnClosePropModal" class="modal-close">✕</button>
+      </div>
+      <div id="propModalBody" class="modal-body"></div>
+      <div class="modal-foot">
+        <button id="btnSavePropClue" class="btn-cyber primary-glow">📌 提取物证并同步至双人线索板</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= DETECTIVE PROGRESSIVE HINT MODAL ================= -->
+  <div id="hintModalBackdrop" class="modal-backdrop hidden">
+    <div class="forensic-modal hint-modal">
+      <div class="modal-head">
+        <h3 id="hintStageTitle">💡 侦探 Jiba 的推理笔记</h3>
+        <button id="btnCloseHintModal" class="modal-close">✕</button>
+      </div>
+      <div class="modal-body">
+        <p id="hintStageBody" class="hint-text"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= LIVE HACKER COUNTER-ATTACK OVERLAY (DUEL / MASTER MODE) ================= -->
+  <div id="hackerAttackBanner" class="hacker-attack-overlay hidden">
+    <div class="hacker-attack-card">
+      <div class="ha-top">
+        <span class="ha-skull">☣️ 黑客「消名」实时赛博反扑警报！</span>
+        <span class="ha-timer" id="haRemainSec">28s</span>
+      </div>
+      <h4 id="haAttackTitle">⚡ 远程拉闸：书房主电源遭切断！</h4>
+      <p id="haAttackDesc">请在倒计时结束前输入下方 4 位动态校验码进行应急反制，否则将遭受罚扣 90 秒！</p>
+      <div class="ha-code-row">
+        <span>动态反制校验码：</span>
+        <strong id="haTargetCode">8492</strong>
+      </div>
+      <div class="ha-input-row">
+        <input type="text" maxlength="4" inputmode="numeric" id="haCodeInput" class="pin-input" placeholder="输入4位码" />
+        <button type="button" class="os-danger-btn" id="btnDefendAttack">🛡️ 立即拦截反制</button>
+      </div>
+      <div class="touch-numpad compact-pad" id="haTouchPad">
+        <button type="button" class="pin-pad-key" data-hakey="1">1</button>
+        <button type="button" class="pin-pad-key" data-hakey="2">2</button>
+        <button type="button" class="pin-pad-key" data-hakey="3">3</button>
+        <button type="button" class="pin-pad-key" data-hakey="4">4</button>
+        <button type="button" class="pin-pad-key" data-hakey="5">5</button>
+        <button type="button" class="pin-pad-key" data-hakey="6">6</button>
+        <button type="button" class="pin-pad-key" data-hakey="7">7</button>
+        <button type="button" class="pin-pad-key" data-hakey="8">8</button>
+        <button type="button" class="pin-pad-key" data-hakey="9">9</button>
+        <button type="button" class="pin-pad-key" data-hakey="CLR">清空</button>
+        <button type="button" class="pin-pad-key" data-hakey="0">0</button>
+        <button type="button" class="pin-pad-key" data-hakey="DEL">⌫</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= VICTORY / SPEEDRUN CLEAR OVERLAY ================= -->
+  <div id="victoryOverlay" class="victory-overlay hidden">
+    <div class="victory-card">
+      <div class="vic-badge" id="vicBadgeTxt">CASE CLOSED // 消名入侵已彻底瓦解</div>
+      <h1 id="vicMainTitle">🎉 真相大白 · 完美破案！</h1>
+      <p id="vicTargetTag" class="vic-target-tag"></p>
+
+      <div class="vic-stats-grid">
+        <div class="vic-stat">
+          <span>净通关计分耗时</span>
+          <strong id="vicTime">--:--</strong>
+        </div>
+        <div class="vic-stat">
+          <span>侦探结案评级</span>
+          <strong id="vicRank" class="gold">S+</strong>
+        </div>
+        <div class="vic-stat">
+          <span>归档取证数量</span>
+          <strong id="vicClueCount">0 项</strong>
+        </div>
+      </div>
+
+      <div class="vic-story-summary" id="vicStoryBody"></div>
+
+      <button id="btnPlayAgain" class="btn-cyber primary-glow">🔄 返回侦探大厅（体验其他玩法模式 / 刷新纪录）</button>
+    </div>
+  </div>
+
+  <script type="module" src="/js/main.js?v=8"></script>
+</body>
+</html>
