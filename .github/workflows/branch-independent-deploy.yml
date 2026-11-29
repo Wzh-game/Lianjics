@@ -1,0 +1,129 @@
+
+name: Deploy every branch to its own GitHub Pages site
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/branch-independent-deploy.yml"
+  workflow_dispatch:
+  schedule:
+    - cron: "*/15 * * * *"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: lianjics-independent-branch-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check deployment credentials
+        env:
+          GH_TOKEN: ${{ secrets.BRANCH_DEPLOY_TOKEN }}
+        run: |
+          if [ -z "$GH_TOKEN" ]; then
+            echo "::error::Missing repository secret BRANCH_DEPLOY_TOKEN."
+            exit 1
+          fi
+          gh auth setup-git
+
+      - name: Discover branches and deploy independent sites
+        env:
+          GH_TOKEN: ${{ secrets.BRANCH_DEPLOY_TOKEN }}
+          OWNER: Wzh-game
+          SOURCE_REPO: Lianjics
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+
+          SOURCE="$OWNER/$SOURCE_REPO"
+          WORK="$(mktemp -d)"
+          trap 'rm -rf "$WORK"' EXIT
+
+          mapfile -t BRANCHES < <(
+            gh api --paginate "repos/$SOURCE/branches?per_page=100" --jq '.[].name'
+          )
+
+          if [ "${#BRANCHES[@]}" -eq 0 ]; then
+            echo "::error::No branches found."
+            exit 1
+          fi
+
+          for BRANCH in "${BRANCHES[@]}"; do
+            echo "::group::Deploy: $BRANCH"
+
+            SLUG="$(python - "$BRANCH" <<'PY'
+          import hashlib, re, sys, unicodedata
+          branch = sys.argv[1]
+          name = unicodedata.normalize("NFKD", branch).encode("ascii", "ignore").decode()
+          slug = re.sub(r"[^a-zA-Z0-9-]+", "-", name).strip("-").lower()
+          print((slug[:36] or "branch") + "-" + hashlib.sha256(branch.encode()).hexdigest()[:8])
+          PY
+          )"
+
+            TARGET_REPO="Lianjics-branch-$SLUG"
+            TARGET="$OWNER/$TARGET_REPO"
+            MARKER="Managed deployment for $SOURCE; source branch: $BRANCH; managed-by=lianjics-branch-deploy"
+
+            if ! git clone --quiet --depth 1 --single-branch \
+              --branch "$BRANCH" \
+              "https://github.com/$SOURCE.git" "$WORK/source"; then
+              echo "::error::Could not check out $BRANCH"
+              exit 1
+            fi
+
+            if [ ! -s "$WORK/source/index.html" ]; then
+              echo "::warning::No root index.html in $BRANCH; skipping."
+              rm -rf "$WORK/source"
+              echo "::endgroup::"
+              continue
+            fi
+
+            if gh api "repos/$TARGET" >/dev/null 2>&1; then
+              EXISTING="$(gh api "repos/$TARGET" --jq '.description // ""')"
+              if [ "$EXISTING" != "$MARKER" ]; then
+                echo "::error::Refusing to overwrite unmanaged repository $TARGET"
+                exit 1
+              fi
+            else
+              gh api --method POST "orgs/$OWNER/repos" \
+                -f name="$TARGET_REPO" \
+                -F private=false \
+                -f description="$MARKER" >/dev/null
+            fi
+
+            mkdir -p "$WORK/publish"
+            rsync -a --delete \
+              --exclude='.git/' \
+              --exclude='.github/' \
+              "$WORK/source/" "$WORK/publish/"
+
+            rm -rf "$WORK/publish/.git" "$WORK/publish/.github"
+
+            git -C "$WORK/publish" init --quiet --initial-branch=main
+            git -C "$WORK/publish" config user.name "github-actions[bot]"
+            git -C "$WORK/publish" config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git -C "$WORK/publish" add -A
+            git -C "$WORK/publish" commit --quiet -m "Deploy source branch: $BRANCH"
+            git -C "$WORK/publish" remote add origin "https://github.com/$TARGET.git"
+            git -C "$WORK/publish" push --quiet --force origin HEAD:main
+
+            PAGES_BODY='{"build_type":"legacy","source":{"branch":"main","path":"/"}}'
+
+            if gh api "repos/$TARGET/pages" >/dev/null 2>&1; then
+              printf '%s' "$PAGES_BODY" |
+                gh api --method PUT "repos/$TARGET/pages" --input - >/dev/null
+            else
+              printf '%s' "$PAGES_BODY" |
+                gh api --method POST "repos/$TARGET/pages" --input - >/dev/null
+            fi
+
+            echo "Published: https://$OWNER.github.io/$TARGET_REPO/"
+
+            rm -rf "$WORK/source" "$WORK/publish"
+            echo "::endgroup::"
+          done
