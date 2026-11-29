@@ -5,7 +5,7 @@ const { WebSocketServer } = require('ws');
 
 const PORT = parseInt(process.env.PORT || '3000', 10);
 const HOST = '0.0.0.0';
-const PUBLIC_DIR = path.join(__dirname, 'public');
+const PUBLIC_DIR = __dirname;
 
 const MIME_TYPES = {
   '.html': 'text/html; charset=utf-8',
@@ -135,8 +135,22 @@ const server = http.createServer((req, res) => {
 
   if (pathname === '/') pathname = '/index.html';
 
-  const safePath = path.normalize(path.join(PUBLIC_DIR, pathname));
-  if (!safePath.startsWith(PUBLIC_DIR)) {
+  // Only expose the game entry point and its static asset folders.
+  // Project/server configuration files remain private to the Node process.
+  const allowedStaticPath =
+    pathname === '/index.html' ||
+    (/^\/(css|js|vendor)\/[A-Za-z0-9._/-]+$/.test(pathname) &&
+      !pathname.split('/').includes('..'));
+
+  if (!allowedStaticPath) {
+    res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
+    res.end('404 Not Found');
+    return;
+  }
+
+  const safePath = path.resolve(PUBLIC_DIR, '.' + pathname);
+  const relativePath = path.relative(PUBLIC_DIR, safePath);
+  if (relativePath.startsWith('..') || path.isAbsolute(relativePath)) {
     res.writeHead(403);
     res.end('Forbidden');
     return;
