@@ -12,7 +12,7 @@
 | **几何冲刺 · Geometry Dash** | 节奏型横版平台跳跃游戏。包含 11 个手工关卡、方块与飞船双形态、尖刺和圆锯障碍、最佳成绩记录，以及可与 ChatGPT、Claude、Gemini 等模型配合使用的 AI 对战台。 | [打开游戏](https://wzh-game.github.io/Lianjics-branch-gd-2b881443/) | [gd 分支](https://github.com/Wzh-game/Lianjics/tree/gd) |
 | **蕨与余烬 · Fern & Ember** | 2D 横版像素沙盒冒险。探索程序生成的荒野与洞穴，采集资源、挖矿、制作装备、建造家园、种植作物，并挑战守护者；支持本地存档与最多四人房间号合作玩法。 | [进入世界](https://wzh-game.github.io/Lianjics-branch-mcweb-ea6274c5/) | [mcweb 分支](https://github.com/Wzh-game/Lianjics/tree/mcweb) |
 | **虚拟化学实验室 · Virtual Chemistry Laboratory** | 交互式化学实验模拟平台。提供器材与试剂库、实验步骤引导、规则驱动的化学反应、元素周期表、溶解性表和实验笔记，适合学习、演示与自主探究。 | [打开实验室](https://wzh-game.github.io/Lianjics-branch-branch-9d82dd6c/) | [虚拟 分支](https://github.com/Wzh-game/Lianjics/tree/%E8%99%9A%E6%8B%9F) |
-| **消名档案：小华的终端** | 3D 第一人称赛博侦探推理游戏。玩家扮演侦探 Jiba，在十幕剧情中勘查犯罪现场、搜集物证、破解邮箱与密码、分析网络痕迹并追查幕后黑客；包含剧情、在线攻防、随机迷局和高压大师四种模式。 | [开始调查](https://wzh-game.github.io/Lianjics-branch-67-49d180ec/) | [67 分支](https://github.com/Wzh-game/Lianjics/tree/67) |
+| **消名档案：小华的终端** | 3D 第一人称赛博侦探推理游戏。玩家扮演侦探 Jiba，在十幕剧情中勘查犯罪现场、搜集物证、破解邮箱与密码、分析网络痕迹并追查幕后黑客；包含剧情调查、在线攻防事件、随机迷局和高压大师四种模式；当前静态网页版本以单人调查为主，双人实时联机暂不可用。 | [开始调查](https://wzh-game.github.io/Lianjics-branch-67-49d180ec/) | [67 分支](https://github.com/Wzh-game/Lianjics/tree/67) |
 
 > **说明：** 各项目的源码均保留在本仓库对应分支中；独立网页入口由各自的静态站点仓库提供。若某个网页入口暂时无法打开，可先通过右侧源码链接查看对应项目。
 
@@ -29,7 +29,7 @@
 
 ---
 
-# 三胶着行动 · 网页联机版（DELTA FORCE · WEB OPS）
+## 三胶着行动 · 网页联机版（DELTA FORCE · WEB OPS）
 
 ### ▶ 在线试玩：**https://wzh-game.github.io/Lianjics/** 　（当前版本 **v2.5 · 第三人称视角**）
 
