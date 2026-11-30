@@ -1,4 +1,4 @@
-import * as THREE from '/vendor/three.module.js';
+import * as THREE from '../vendor/three.module.js';
 import { sound } from './audio.js?v=8';
 
 export class DetectiveRoom3D {
