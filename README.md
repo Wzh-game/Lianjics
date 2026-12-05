@@ -8,7 +8,7 @@
 
 | 项目 | 类型与介绍 | 在线体验 | 源码 |
 |---|---|---|---|
-| **三胶着行动 · DELTA FORCE WEB OPS** | 3D 战术射击与搜打撤体验。包含多张地图、干员技能、枪械改装、物资搜刮、撤离目标、AI 对手，以及 WebRTC 好友联机。 | [立即游玩](https://wzh-game.github.io/Lianjics/) | [main 分支](https://github.com/Wzh-game/Lianjics/tree/main) |
+| **三胶着行动 · DELTA FORCE WEB OPS** | 3D 战术射击与搜打撤体验。包含多张地图、干员技能、枪械改装、物资搜刮、撤离目标、AI 对手，以及 WebRTC 好友联机。 | [在线游玩](https://wzh-game.github.io/Lianjics-branch-main-0d6e4079/) | [main 分支](https://github.com/Wzh-game/Lianjics/tree/main) |
 | **几何冲刺 · Geometry Dash** | 节奏型横版平台跳跃游戏。包含 11 个手工关卡、方块与飞船双形态、尖刺和圆锯障碍、最佳成绩记录，以及可与 ChatGPT、Claude、Gemini 等模型配合使用的 AI 对战台。 | [打开游戏](https://wzh-game.github.io/Lianjics-branch-gd-2b881443/) | [gd 分支](https://github.com/Wzh-game/Lianjics/tree/gd) |
 | **蕨与余烬 · Fern & Ember** | 2D 横版像素沙盒冒险。探索程序生成的荒野与洞穴，采集资源、挖矿、制作装备、建造家园、种植作物，并挑战守护者；支持本地存档与最多四人房间号合作玩法。 | [进入世界](https://wzh-game.github.io/Lianjics-branch-mcweb-ea6274c5/) | [mcweb 分支](https://github.com/Wzh-game/Lianjics/tree/mcweb) |
 | **虚拟化学实验室 · Virtual Chemistry Laboratory** | 交互式化学实验模拟平台。提供器材与试剂库、实验步骤引导、规则驱动的化学反应、元素周期表、溶解性表和实验笔记，适合学习、演示与自主探究。 | [打开实验室](https://wzh-game.github.io/Lianjics-branch-branch-9d82dd6c/) | [虚拟 分支](https://github.com/Wzh-game/Lianjics/tree/%E8%99%9A%E6%8B%9F) |
@@ -31,12 +31,12 @@
 
 ## 三胶着行动 · 网页联机版（DELTA FORCE · WEB OPS）
 
-### ▶ 在线试玩：**https://wzh-game.github.io/Lianjics/** 　（当前版本 **v2.5 · 第三人称视角**）
+### ▶ 在线游玩：**https://wzh-game.github.io/Lianjics-branch-main-0d6e4079/** 　（当前版本 **v2.5 · 第三人称视角**）
 
 3D 第一人称战术射击游戏，纯浏览器运行，**单文件、零依赖、无需安装**。
 联机采用 **WebRTC DataChannel + 房主权威（host-authoritative）** 架构；v1.9.0 起内置 **游戏内云邮箱**，玩家之间可以互相写信、离线留言。
 
-[![联机对局：房主与客人同处一局，右上角计分板双端一致](assets/net-ingame.jpg)](https://wzh-game.github.io/Lianjics/)
+[![联机对局：房主与客人同处一局，右上角计分板双端一致](assets/net-ingame.jpg)](https://wzh-game.github.io/Lianjics-branch-main-0d6e4079/)
 
 ---
 
