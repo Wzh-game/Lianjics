@@ -1,4 +1,3 @@
-
 name: Deploy every branch to its own GitHub Pages site
 
 on:
@@ -43,6 +42,8 @@ jobs:
           SOURCE="$OWNER/$SOURCE_REPO"
           WORK="$(mktemp -d)"
           trap 'rm -rf "$WORK"' EXIT
+          DEPLOYED="$WORK/deployed.tsv"
+          : > "$DEPLOYED"
 
           mapfile -t BRANCHES < <(
             gh api --paginate "repos/$SOURCE/branches?per_page=100" --jq '.[].name'
@@ -122,8 +123,68 @@ jobs:
                 gh api --method POST "repos/$TARGET/pages" --input - >/dev/null
             fi
 
-            echo "Published: https://$OWNER.github.io/$TARGET_REPO/"
+            SITE_URL="https://$OWNER.github.io/$TARGET_REPO/"
+            printf '%s\t%s\n' "$BRANCH" "$SITE_URL" >> "$DEPLOYED"
+            echo "Published: $SITE_URL"
 
             rm -rf "$WORK/source" "$WORK/publish"
             echo "::endgroup::"
           done
+
+          # Update the source repository README only with branches whose deployment
+          # and GitHub Pages configuration both succeeded in this run.
+          if [ -s "$DEPLOYED" ]; then
+            gh api "repos/$SOURCE/contents/README.md" > "$WORK/readme.json"
+            README_SHA="$(jq -r '.sha' "$WORK/readme.json")"
+            jq -r '.content' "$WORK/readme.json" | tr -d '\n' | base64 --decode > "$WORK/README.md"
+
+            python - "$WORK/README.md" "$DEPLOYED" <<'PY'
+          import pathlib, re, sys, urllib.parse
+
+          readme_path = pathlib.Path(sys.argv[1])
+          deployed_path = pathlib.Path(sys.argv[2])
+          text = readme_path.read_text(encoding="utf-8")
+          rows = []
+          for line in deployed_path.read_text(encoding="utf-8").splitlines():
+              branch, url = line.split("\t", 1)
+              rows.append((branch, url))
+
+          lines = text.splitlines()
+          known = set()
+          for branch, url in rows:
+              branch_url = "https://github.com/Wzh-game/Lianjics/tree/" + urllib.parse.quote(branch, safe="")
+              matched = False
+              for i, line in enumerate(lines):
+                  if line.startswith("|") and branch_url in line:
+                      cells = line.split("|")
+                      if len(cells) >= 5:
+                          cells[3] = re.sub(r"\[[^\]]*\]\([^)]*\)", f"[在线游玩]({url})", cells[3], count=1)
+                          lines[i] = "|".join(cells)
+                          matched = True
+                          known.add(branch)
+                          break
+              if not matched:
+                  safe_name = branch.replace("|", "\\|")
+                  new_row = f"| **{safe_name}** | 自动部署的分支网页项目。 | [在线游玩]({url}) | [源码]({branch_url}) |"
+                  # Insert after the existing directory table, before its explanatory quote.
+                  insert_at = next((i for i, line in enumerate(lines) if line.startswith("> **说明：**")), len(lines))
+                  lines.insert(insert_at, new_row)
+                  known.add(branch)
+
+          updated = "\n".join(lines) + ("\n" if text.endswith("\n") else "")
+          readme_path.write_text(updated, encoding="utf-8")
+          PY
+
+            if ! cmp -s "$WORK/README.md" <(jq -r '.content' "$WORK/readme.json" | tr -d '\n' | base64 --decode); then
+              README_B64="$(base64 -w0 "$WORK/README.md")"
+              jq -n --arg message "docs: update deployed game links" \
+                --arg content "$README_B64" --arg sha "$README_SHA" \
+                '{message:$message, content:$content, sha:$sha}' > "$WORK/update.json"
+              gh api --method PUT "repos/$SOURCE/contents/README.md" --input "$WORK/update.json" >/dev/null
+              echo "README updated with successful deployment URLs."
+            else
+              echo "README already contains the current deployment URLs; no commit needed."
+            fi
+          else
+            echo "No successful deployments in this run; README was not changed."
+          fi
