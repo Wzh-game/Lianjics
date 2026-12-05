@@ -4,6 +4,8 @@
 
 欢迎来到 **Wzh-game 浏览器游戏与互动项目合集**。这里集中展示由 Wzh-game 团队持续开发的网页游戏、3D 互动体验与教育模拟项目。所有项目都以浏览器为主要运行环境，尽量做到打开网页即可体验，并持续改进键盘、鼠标与手机触控操作。
 
+> 🎮 **main 分支在线游玩：** [点击进入《三胶着行动 · DELTA FORCE WEB OPS》](https://wzh-game.github.io/Lianjics-branch-main-0d6e4079/)
+
 ## 🎮 项目导航 / Game Directory
 
 | 项目 | 类型与介绍 | 在线体验 | 源码 |
