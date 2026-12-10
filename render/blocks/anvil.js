@@ -1,0 +1,1 @@
+globalThis.FERN_RENDER.blocks["anvil"]={visual:{"id":29,"key":"anvil","name":"锻造砧","color":"#8ca3a1","object":"anvil"},draw:function(block,size,render){return render({...block,...this.visual},size)}};

@@ -1,0 +1,1 @@
+globalThis.FERN_RENDER.blocks["furnace"]={visual:{"id":24,"key":"furnace","name":"石熔炉","color":"#83938d","object":"furnace"},draw:function(block,size,render){return render({...block,...this.visual},size)}};

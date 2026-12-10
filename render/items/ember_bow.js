@@ -1,0 +1,1 @@
+globalThis.FERN_RENDER.items["ember_bow"]={visual:{"key":"ember_bow","kind":"tool","color":"#eeb45d","type":"bow"},draw:function(item,drawBlock,drawItem){const v={...item,...this.visual};return v.kind==='block'?drawBlock(v,1000).canvas:drawItem(v,v.key)}};

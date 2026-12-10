@@ -1,0 +1,1 @@
+globalThis.FERN_RENDER.items["iron_sword"]={visual:{"key":"iron_sword","kind":"tool","color":"#d6dfd2","type":"sword"},draw:function(item,drawBlock,drawItem){const v={...item,...this.visual};return v.kind==='block'?drawBlock(v,1000).canvas:drawItem(v,v.key)}};

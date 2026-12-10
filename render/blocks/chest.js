@@ -1,0 +1,1 @@
+globalThis.FERN_RENDER.blocks["chest"]={visual:{"id":25,"key":"chest","name":"储物箱","color":"#b49a65","object":"chest"},draw:function(block,size,render){return render({...block,...this.visual},size)}};

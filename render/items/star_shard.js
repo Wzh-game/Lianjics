@@ -1,0 +1,1 @@
+globalThis.FERN_RENDER.items["star_shard"]={visual:{"key":"star_shard","kind":"material","color":"#b1b9dc"},draw:function(item,drawBlock,drawItem){const v={...item,...this.visual};return v.kind==='block'?drawBlock(v,1000).canvas:drawItem(v,v.key)}};

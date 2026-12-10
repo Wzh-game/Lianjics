@@ -1,0 +1,1 @@
+globalThis.FERN_RENDER.blocks["torch"]={visual:{"id":22,"key":"torch","name":"树脂灯笼","color":"#d2ae65","object":"torch"},draw:function(block,size,render){return render({...block,...this.visual},size)}};

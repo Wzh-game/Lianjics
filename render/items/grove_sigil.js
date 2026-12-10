@@ -1,0 +1,1 @@
+globalThis.FERN_RENDER.items["grove_sigil"]={visual:{"key":"grove_sigil","kind":"summon","color":"#a7c779"},draw:function(item,drawBlock,drawItem){const v={...item,...this.visual};return v.kind==='block'?drawBlock(v,1000).canvas:drawItem(v,v.key)}};

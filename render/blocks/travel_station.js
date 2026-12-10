@@ -1,0 +1,1 @@
+globalThis.FERN_RENDER.blocks["travel_station"]={visual:{"id":73,"key":"travel_station","name":"旅途传送装置","color":"#81bed1","object":"travel_station"},draw:function(block,size,render){return render({...block,...this.visual},size)}};

@@ -1,0 +1,1 @@
+globalThis.FERN_RENDER.items["star_sigil"]={visual:{"key":"star_sigil","kind":"summon","color":"#b5cce4"},draw:function(item,drawBlock,drawItem){const v={...item,...this.visual};return v.kind==='block'?drawBlock(v,1000).canvas:drawItem(v,v.key)}};

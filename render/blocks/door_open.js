@@ -1,0 +1,1 @@
+globalThis.FERN_RENDER.blocks["door_open"]={visual:{"id":28,"key":"door_open","name":"敞开的木门","color":"#af966a","object":"door"},draw:function(block,size,render){return render({...block,...this.visual},size)}};

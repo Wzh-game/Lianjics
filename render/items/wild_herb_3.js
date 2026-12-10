@@ -1,0 +1,1 @@
+globalThis.FERN_RENDER.items["wild_herb_3"]={visual:{"key":"wild_herb_3","kind":"material","color":"#63806a"},draw:function(item,drawBlock,drawItem){const v={...item,...this.visual};return v.kind==='block'?drawBlock(v,1000).canvas:drawItem(v,v.key)}};

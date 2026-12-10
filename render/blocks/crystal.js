@@ -1,0 +1,1 @@
+globalThis.FERN_RENDER.blocks["crystal"]={visual:{"id":13,"key":"crystal","name":"苍星晶簇","color":"#626c7d","ore":"#95dad2"},draw:function(block,size,render){return render({...block,...this.visual},size)}};

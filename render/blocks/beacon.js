@@ -1,0 +1,1 @@
+globalThis.FERN_RENDER.blocks["beacon"]={visual:{"id":30,"key":"beacon","name":"星火信标","color":"#a3d8cd","object":"beacon"},draw:function(block,size,render){return render({...block,...this.visual},size)}};

@@ -1,0 +1,1 @@
+globalThis.FERN_RENDER.blocks["copper"]={visual:{"id":11,"key":"copper","name":"铜矿","color":"#737c73","ore":"#e2a173"},draw:function(block,size,render){return render({...block,...this.visual},size)}};

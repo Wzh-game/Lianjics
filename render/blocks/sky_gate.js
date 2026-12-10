@@ -1,0 +1,1 @@
+globalThis.FERN_RENDER.blocks["sky_gate"]={visual:{"id":72,"key":"sky_gate","name":"云境传送门","color":"#9bcfd2","object":"sky_gate"},draw:function(block,size,render){return render({...block,...this.visual},size)}};

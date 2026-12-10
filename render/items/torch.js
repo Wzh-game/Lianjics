@@ -1,0 +1,1 @@
+globalThis.FERN_RENDER.items["torch"]={visual:{"key":"torch","kind":"block","color":"#d2ae65"},draw:function(item,drawBlock,drawItem){const v={...item,...this.visual};return v.kind==='block'?drawBlock(v,1000).canvas:drawItem(v,v.key)}};

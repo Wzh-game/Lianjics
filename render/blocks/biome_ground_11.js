@@ -1,0 +1,1 @@
+globalThis.FERN_RENDER.blocks["biome_ground_11"]={visual:{"id":43,"key":"biome_ground_11","name":"蓝莓林地土","color":"#657d98","biomeIndex":11},draw:function(block,size,render){return render({...block,...this.visual},size)}};

@@ -1,0 +1,1 @@
+globalThis.FERN_RENDER.items["biome_crest_10"]={visual:{"key":"biome_crest_10","kind":"material","color":"#716b65"},draw:function(item,drawBlock,drawItem){const v={...item,...this.visual};return v.kind==='block'?drawBlock(v,1000).canvas:drawItem(v,v.key)}};

@@ -1,0 +1,1 @@
+globalThis.FERN_RENDER.items["grove_core"]={visual:{"key":"grove_core","kind":"material","color":"#a3cf82"},draw:function(item,drawBlock,drawItem){const v={...item,...this.visual};return v.kind==='block'?drawBlock(v,1000).canvas:drawItem(v,v.key)}};

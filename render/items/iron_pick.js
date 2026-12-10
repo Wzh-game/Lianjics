@@ -1,0 +1,1 @@
+globalThis.FERN_RENDER.items["iron_pick"]={visual:{"key":"iron_pick","kind":"tool","color":"#d2ded2","type":"pick"},draw:function(item,drawBlock,drawItem){const v={...item,...this.visual};return v.kind==='block'?drawBlock(v,1000).canvas:drawItem(v,v.key)}};

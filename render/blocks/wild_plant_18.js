@@ -1,0 +1,1 @@
+globalThis.FERN_RENDER.blocks["wild_plant_18"]={visual:{"id":70,"key":"wild_plant_18","name":"铜铃草","color":"#a98b61","plantIndex":18},draw:function(block,size,render){return render({...block,...this.visual},size)}};
