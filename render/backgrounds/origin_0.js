@@ -1,0 +1,1 @@
+globalThis.FERN_RENDER.backgrounds.origin_0={profile:{"sky":"#8fb6d6","haze":"#d3dfc6","far":"#6f9384","mid":"#47705a","front":"#28503a","accent":"#aed093","motif":"forest","sun":"#ffe9ae","seed":41},draw:function(ctx,w,h,x,render){return render(ctx,w,h,x,this.profile)}};

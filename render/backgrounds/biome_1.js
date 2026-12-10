@@ -1,0 +1,1 @@
+globalThis.FERN_RENDER.backgrounds.biome_1={profile:{"sky":"#807297","haze":"#d2aac7","far":"#675b78","mid":"#4f425f","front":"#302b48","accent":"#ad91c9","motif":"crystal","sun":"#f2d8a2","seed":2},draw:function(ctx,w,h,x,render){return render(ctx,w,h,x,this.profile)}};
